@@ -13,21 +13,21 @@ afterEach(() => {
     process.exitCode = originalExitCode
 })
 
-test('posts a comment and closes the API client', async () => {
+test('posts with an explicit token without an OAuth exchange and closes the API client', async () => {
     const threadId = generateId()
     const commentId = generateId()
     const calls: CreateCommentArgs[] = []
     let closed = false
 
-    setAuthInputs()
+    process.env['INPUT_COMMS-TOKEN'] = 'posting-token'
     process.env['INPUT_WORKSPACE-ID'] = '123'
     process.env['INPUT_THREAD-ID'] = threadId
     process.env['INPUT_CONTENT'] = 'Deployment completed.'
 
     await runAction({
-        fetch: tokenFetch(),
+        fetch: async () => assert.fail('Unexpected OAuth exchange'),
         createCommsApi: (token) => {
-            assert.equal(token, 'fresh-token')
+            assert.equal(token, 'posting-token')
 
             return {
                 threads: {
