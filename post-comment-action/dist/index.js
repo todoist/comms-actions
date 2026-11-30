@@ -57782,6 +57782,11 @@ function createApi(token, dependencies) {
     return dependencies.createCommsApi?.(token) ?? new comms_sdk_1.CommsApi(token);
 }
 async function getCommsToken(fetchImpl) {
+    const suppliedToken = getOptionalInput('comms-token');
+    if (suppliedToken) {
+        setSecret(suppliedToken);
+        return suppliedToken;
+    }
     const clientId = getOptionalInput('comms-client-id') ?? process.env.COMMS_CLIENT_ID;
     const clientSecret = getOptionalInput('comms-client-secret') ?? process.env.COMMS_CLIENT_SECRET;
     const username = getOptionalInput('comms-username') ?? process.env.COMMS_USERNAME;
@@ -57806,7 +57811,7 @@ function requireCompleteCredentials(values) {
         .filter(([, value]) => !value)
         .map(([name]) => name);
     if (missing.length > 0) {
-        throw new Error(`Missing Comms OAuth input(s): ${missing.join(', ')}.`);
+        throw new Error(`Supply comms-token or all four OAuth credentials. Missing Comms OAuth input(s): ${missing.join(', ')}.`);
     }
     for (const secret of [
         values.clientId,

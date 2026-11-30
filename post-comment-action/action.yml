@@ -2,6 +2,9 @@ name: Post Comms thread comment
 description: Post a comment to an existing Comms thread.
 
 inputs:
+    comms-token:
+        description: Comms bearer token with permission to read the thread and post a comment.
+        required: false
     comms-client-id:
         description: Comms OAuth client ID. Falls back to COMMS_CLIENT_ID.
         required: false

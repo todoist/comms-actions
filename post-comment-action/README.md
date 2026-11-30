@@ -7,12 +7,9 @@ Posts a Markdown comment to an existing Comms thread using
 
 ```yaml
 - name: Post Comms thread comment
-  uses: todoist/comms-actions/post-comment-action@aeeefe3270ad30d0c4cdd7dbf94b2fac1dcb8ceb
+  uses: todoist/comms-actions/post-comment-action@main
   with:
-      comms-client-id: ${{ secrets.COMMS_CLIENT_ID }}
-      comms-client-secret: ${{ secrets.COMMS_CLIENT_SECRET }}
-      comms-username: ${{ secrets.COMMS_USERNAME }}
-      comms-password: ${{ secrets.COMMS_PASSWORD }}
+      comms-token: ${{ secrets.DOISTBOT_COMMS_TOKEN }}
       workspace-id: 123
       thread-id: 7YpL3oZ4kZ9vP7Q1tR2sX44
       content: |
@@ -20,8 +17,7 @@ Posts a Markdown comment to an existing Comms thread using
       audience: channel
 ```
 
-Use the `todoist` owner after the GitHub organization rename. The example pins
-the existing action commit; it does not require a new tag or package release.
+For a pinned workflow, use a commit that includes the `comms-token` input.
 
 ## Organization migration
 
@@ -44,12 +40,13 @@ The owner change alone does not complete the package migration.
 | `thread-id`           |   Yes    | Existing Comms thread ID where the comment should be posted.              |
 | `content`             |   Yes    | Markdown content for the comment.                                        |
 | `audience`            |    No    | Optional notification audience. Use `channel` or `thread`.                |
+| `comms-token`         |    No    | Comms bearer token with thread read and comment write access.             |
 | `comms-client-id`     |  Yes*    | Comms OAuth client ID. Falls back to `COMMS_CLIENT_ID`.                   |
 | `comms-client-secret` |  Yes*    | Comms OAuth client secret. Falls back to `COMMS_CLIENT_SECRET`.           |
 | `comms-username`      |  Yes*    | Comms username. Falls back to `COMMS_USERNAME`.                           |
 | `comms-password`      |  Yes*    | Comms password. Falls back to `COMMS_PASSWORD`.                           |
 
-*Required unless the corresponding environment variable fallback is set.
+*Supply all four password-grant credentials through inputs or their environment fallbacks when omitting `comms-token`.
 
 ## Outputs
 
@@ -63,7 +60,8 @@ The owner change alone does not complete the package migration.
 
 ## Authentication
 
-The action uses the OAuth password grant: each run exchanges `comms-client-id`,
+Pass a bearer token in `comms-token` to use it directly for the thread lookup
+and comment. If you omit the token, the action exchanges `comms-client-id`,
 `comms-client-secret`, `comms-username`, and `comms-password` for a fresh access
 token with `scope=comms:content:read comms:content:write` and `resource` set to
 `https://comms.todoist.com`.
